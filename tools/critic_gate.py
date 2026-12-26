@@ -20,6 +20,7 @@ import argparse
 import json
 import os
 import re
+import shlex
 import subprocess
 from pathlib import Path
 from typing import Dict, List, Optional
@@ -41,15 +42,21 @@ SECRET_RES = [
 
 def scan_files(root: Path, self_file: Optional[Path] = None) -> List[Dict[str, object]]:
     findings: List[Dict[str, object]] = []
-    for dirpath, dirnames, filenames in os.walk(root):
+    root_resolved = root.resolve()
+    for dirpath, dirnames, filenames in os.walk(root_resolved):
         dirnames[:] = [d for d in sorted(dirnames) if d not in IGNORE_DIRS]
         for fname in sorted(filenames):
-            fpath = (Path(dirpath) / fname).resolve()
+            raw_path = Path(dirpath) / fname
+            if raw_path.is_symlink():
+                continue
+            fpath = raw_path.resolve()
+            if not fpath.is_relative_to(root_resolved):
+                continue
             if self_file and fpath == self_file:
                 continue
             if fpath.suffix.lower() not in SCAN_EXTS:
                 continue
-            rel = str(fpath.relative_to(root.resolve()))
+            rel = str(fpath.relative_to(root_resolved))
             try:
                 lines = fpath.read_text(encoding="utf-8", errors="ignore").splitlines()
             except OSError:
@@ -64,14 +71,19 @@ def scan_files(root: Path, self_file: Optional[Path] = None) -> List[Dict[str, o
 
 
 def run_test_cmd(cmd: str, root: Path, timeout_s: int = 60) -> Dict[str, object]:
-    proc = subprocess.run(
-        cmd,
-        shell=True,
-        cwd=str(root),
-        capture_output=True,
-        text=True,
-        timeout=timeout_s,
-    )
+    argv = shlex.split(cmd)
+    try:
+        proc = subprocess.run(
+            argv,
+            cwd=str(root),
+            capture_output=True,
+            text=True,
+            timeout=timeout_s,
+        )
+    except subprocess.TimeoutExpired:
+        return {"cmd": cmd, "returncode": 124, "passed": False, "tail": f"Timed out after {timeout_s}s"}
+    except OSError as exc:
+        return {"cmd": cmd, "returncode": 127, "passed": False, "tail": f"Failed to execute: {exc}"}
     combined = (proc.stdout + "\n" + proc.stderr).strip()
     tail = "\n".join(combined.splitlines()[-15:])
     return {
