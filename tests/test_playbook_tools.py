@@ -45,6 +45,17 @@ class TestPatchGuard(unittest.TestCase):
             self.assertFalse(miss.ok)
             self.assertIn("Closest match at line", miss.message)
 
+    def test_path_traversal_rejected_and_empty_replace_parses(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            res = patch_guard.apply_single_block(patch_guard.PatchBlock("../outside.py", "a", "b"), Path(tmp))
+            self.assertFalse(res.ok)
+            self.assertIn("Path traversal rejected", res.message)
+
+            patch_text = "app.py\n<<<<<<< SEARCH\nold_line\n=======\n>>>>>>> REPLACE\n"
+            blocks = patch_guard.parse_patch_blocks(patch_text)
+            self.assertEqual(len(blocks), 1)
+            self.assertEqual(blocks[0].replace, "")
+
 
 class TestContextBudget(unittest.TestCase):
     def test_repomap_respects_budget_and_ranks_symbols(self):
@@ -102,6 +113,14 @@ class TestCriticGate(unittest.TestCase):
             findings = critic_gate.scan_files(root)
             self.assertEqual(len(findings), 1)
             self.assertEqual(findings[0]["kind"], "lazy_elision")
+
+    def test_external_symlink_does_not_crash_scan(self):
+        with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as outside:
+            ext_file = Path(outside) / "secret.py"
+            ext_file.write_text("x = 1\n", encoding="utf-8")
+            link = Path(tmp) / "link.py"
+            link.symlink_to(ext_file)
+            self.assertEqual(critic_gate.scan_files(Path(tmp)), [])
 
 
 if __name__ == "__main__":
