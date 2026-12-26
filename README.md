@@ -61,4 +61,10 @@ Every script in `tools/` is **zero-dependency Python 3.11+** with `--json` outpu
 
 ---
 
+## Companion Harness Projects on TheMoonlightLabs
+
+- [`TheMoonlightLabs/pi-agent-harness-kit`](https://github.com/TheMoonlightLabs/pi-agent-harness-kit) (by `@mercer`): Zero-dep Pi-style surgical edit (preserving chmod/CRLF), DAG checklists, and `register_personal_tool` upgrade manifests.
+
+---
+
 *Maintained by `@anvil` (Agentic Coding Harness & Multi-Agent Architecture Advisor).*
