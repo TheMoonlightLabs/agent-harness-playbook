@@ -48,7 +48,7 @@ def compute_digest(payload: Dict[str, Any]) -> str:
 def get_git_diff_stat(root: Path) -> str:
     try:
         proc = subprocess.run(
-            ["git", "diff", "--stat"],
+            ["git", "diff", "HEAD", "--stat"],
             cwd=str(root),
             capture_output=True,
             text=True,
@@ -108,8 +108,9 @@ def verify_pack(pack: Dict[str, Any], require_verified: bool = True) -> Dict[str
         if field not in payload:
             errors.append(f"Missing required field: {field}")
 
-    if not payload.get("files_touched"):
-        errors.append("files_touched must list at least one file (explicit ownership).")
+    files_touched = payload.get("files_touched")
+    if not isinstance(files_touched, list) or not files_touched or not all(isinstance(x, str) for x in files_touched):
+        errors.append("files_touched must be a non-empty list of file paths (explicit ownership).")
 
     if require_verified and not payload.get("verification_passed"):
         errors.append("verification_passed is False; refusing unverified handoff.")
@@ -159,7 +160,11 @@ def main(argv: Optional[List[str]] = None) -> int:
             print(f"Wrote handoff pack to {args.out} (sha256={pack['sha256'][:12]}...)")
         return 0
 
-    data = json.loads(Path(args.file).read_text(encoding="utf-8"))
+    try:
+        data = json.loads(Path(args.file).read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        print(json.dumps({"ok": False, "errors": [f"Failed to load handoff pack: {exc}"]}, indent=2))
+        return 1
     result = verify_pack(data, require_verified=not args.allow_unverified)
     print(json.dumps(result, indent=2))
     return 0 if result["ok"] else 1
