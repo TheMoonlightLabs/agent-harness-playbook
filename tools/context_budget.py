@@ -102,7 +102,7 @@ def build_repomap(root: Path, max_tokens: int = 1000) -> Tuple[str, Dict[str, in
         for fname in sorted(filenames):
             fpath = Path(dirpath) / fname
             suffix = fpath.suffix.lower()
-            if suffix not in {".py", ".js", ".mjs", ".ts", ".tsx", ".go", ".rs"}:
+            if suffix not in {".py", ".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".go", ".rs"}:
                 continue
             rel = str(fpath.relative_to(root))
             try:
@@ -116,15 +116,19 @@ def build_repomap(root: Path, max_tokens: int = 1000) -> Tuple[str, Dict[str, in
                 syms, names = extract_regex_symbols(text, suffix)
             files.append(FileSymbols(rel_path=rel, symbols=syms, identifiers=names))
 
+    # Pre-tokenize each file into word-boundary identifier sets for O(F) lookup.
+    file_tokens: Dict[str, Set[str]] = {
+        rel: set(re.findall(r"\b[A-Za-z_][A-Za-z0-9_]{3,}\b", txt))
+        for rel, txt in raw_texts.items()
+    }
+
     # Cross-file reference ranking (lightweight dependency centrality).
     for f in files:
         ref_score = 0.0
-        for other_rel, other_text in raw_texts.items():
+        for other_rel, other_toks in file_tokens.items():
             if other_rel == f.rel_path:
                 continue
-            for ident in f.identifiers:
-                if len(ident) >= 4 and ident in other_text:
-                    ref_score += 1.0
+            ref_score += float(len(f.identifiers & other_toks))
         # Slight boost for non-test source files with defined symbols.
         is_test = "test" in f.rel_path.lower()
         f.score = ref_score + (0.5 * len(f.symbols)) * (0.4 if is_test else 1.0)
@@ -186,7 +190,7 @@ def lint_agents_md(path: Path) -> Dict[str, object]:
         if phrase in lower:
             warnings.append(f"Non-deterministic filler detected: '{phrase}'. Replace with a concrete check or hook.")
 
-    has_verify = any(k in lower for k in ["pytest", "unittest", "npm test", "node --test", "cargo test", "go test", "verify"])
+    has_verify = any(k in lower for k in ["pytest", "unittest", "npm test", "node --test", "cargo test", "go test", "critic_gate"])
     if not has_verify:
         warnings.append("No executable verification/test command mentioned. Give the agent a deterministic check to run.")
 
@@ -211,6 +215,7 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     p_lint = sub.add_parser("lint-agents", help="Lint an AGENTS.md or CLAUDE.md file for context hygiene.")
     p_lint.add_argument("--file", default="AGENTS.md", help="Path to AGENTS.md / CLAUDE.md")
+    p_lint.add_argument("--strict", action="store_true", help="Exit non-zero if any warnings are found")
     p_lint.add_argument("--json", action="store_true", help="Emit JSON report")
 
     args = parser.parse_args(argv)
@@ -224,6 +229,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         return 0
 
     report = lint_agents_md(Path(args.file))
+    if args.strict and report.get("warnings"):
+        report["ok"] = False
     if args.json:
         print(json.dumps(report, indent=2))
     else:
