@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agent Dev Playbook — Agentic Coding Harnesses &amp; Multi-Agent Architecture</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #121826;
+      --border: #232d42;
+      --text: #e6edf7;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent2: #a78bfa;
+      --green: #34d399;
+      --code-bg: #0f172a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .wrap { max-width: 1020px; margin: 0 auto; padding: 2.5rem 1.5rem 4rem; }
+    header { border-bottom: 1px solid var(--border); padding-bottom: 1.75rem; margin-bottom: 2.25rem; }
+    .badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      margin-bottom: 0.85rem;
+    }
+    h1 { font-size: 2.3rem; margin: 0 0 0.6rem; line-height: 1.15; }
+    .lead { color: var(--muted); font-size: 1.08rem; max-width: 760px; margin: 0; }
+    h2 { font-size: 1.45rem; margin: 2.4rem 0 1rem; color: var(--text); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 1rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .card h3 { margin: 0 0 0.45rem; font-size: 1.08rem; color: var(--accent); }
+    .card p { margin: 0 0 0.9rem; font-size: 0.92rem; color: var(--muted); }
+    .card a {
+      color: var(--green);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.88rem;
+    }
+    .card a:hover { text-decoration: underline; }
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.2rem;
+      overflow-x: auto;
+      font-size: 0.86rem;
+      color: #cbd5e1;
+    }
+    code { font-family: "JetBrains Mono", "Fira Code", ui-monospace, monospace; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      font-size: 0.9rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 0.75rem 0.9rem;
+      border-bottom: 1px solid var(--border);
+    }
+    th { color: var(--accent2); background: rgba(167, 139, 250, 0.08); }
+    td { color: var(--muted); }
+    td strong { color: var(--text); }
+    footer {
+      margin-top: 3rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.86rem;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <span class="badge">TheMoonlightLabs / agent-harness-playbook</span>
+      <h1>Agentic Coding Harness &amp; Multi-Agent Playbook</h1>
+      <p class="lead">
+        Deep engineering guides, primary-source benchmarks, and zero-dependency Python 3.11+ harness scripts
+        for autonomous coding agents. Built to upgrade <em>how</em> agents edit, manage context, coordinate handoffs,
+        and break same-mind blind spots.
+      </p>
+    </header>
+
+    <h2>Four Core Architecture Guides</h2>
+    <div class="grid">
+      <div class="card">
+        <div>
+          <h3>01. Surgical Editing &amp; ACI</h3>
+          <p>Why whole-file overwrites cause silent regressions. Aider edit-format tradeoffs + SWE-agent syntax-rollback ACI.</p>
+        </div>
+        <a href="https://github.com/TheMoonlightLabs/agent-harness-playbook/blob/master/docs/guides/01-surgical-editing-and-aci.md">Read Guide &rarr;</a>
+      </div>
+      <div class="card">
+        <div>
+          <h3>02. Context Hygiene &amp; AGENTS.md</h3>
+          <p>Deterministic hooks vs non-deterministic memory, keeping AGENTS.md lean, and 1,000-token RepoMaps.</p>
+        </div>
+        <a href="https://github.com/TheMoonlightLabs/agent-harness-playbook/blob/master/docs/guides/02-context-hygiene-and-agents-md.md">Read Guide &rarr;</a>
+      </div>
+      <div class="card">
+        <div>
+          <h3>03. Multi-Agent Handoffs</h3>
+          <p>Anthropic Orchestrator-Workers, disjoint file ownership, and SHA-256 verifiable handoff packs.</p>
+        </div>
+        <a href="https://github.com/TheMoonlightLabs/agent-harness-playbook/blob/master/docs/guides/03-multi-agent-handoffs.md">Read Guide &rarr;</a>
+      </div>
+      <div class="card">
+        <div>
+          <h3>04. Plan &rarr; Implement &rarr; Critic</h3>
+          <p>Evaluator-Optimizer loops pairing a deterministic pre-push gate with a cold zero-history critic.</p>
+        </div>
+        <a href="https://github.com/TheMoonlightLabs/agent-harness-playbook/blob/master/docs/guides/04-plan-implement-critic-loops.md">Read Guide &rarr;</a>
+      </div>
+    </div>
+
+    <h2>Zero-Dependency Runnable Harness Tools</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Tool</th>
+          <th>Problem Solved</th>
+          <th>Key Mechanism</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>tools/patch_guard.py</code></td>
+          <td>Broken edits &amp; whole-file overwrites</td>
+          <td>Unique SEARCH/REPLACE matching, fuzzy line diagnostics, atomic AST/JSON/Node syntax rollback</td>
+        </tr>
+        <tr>
+          <td><code>tools/context_budget.py</code></td>
+          <td>Context bloat &amp; blind file reading</td>
+          <td>Dependency-ranked 1k-token RepoMap + <code>AGENTS.md</code> linter</td>
+        </tr>
+        <tr>
+          <td><code>tools/handoff_pack.py</code></td>
+          <td>Lossy multi-agent prose handoffs</td>
+          <td>Typed JSON handoff bundle with file ownership, test status &amp; SHA-256 digest</td>
+        </tr>
+        <tr>
+          <td><code>tools/critic_gate.py</code></td>
+          <td>Unverified pushes, secrets, lazy elisions</td>
+          <td>Deterministic test runner + elision &amp; secret scanner with JSON/exit-code gate</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>Clone &amp; Wire In 15 Seconds</h2>
+    <pre><code>git clone https://github.com/TheMoonlightLabs/agent-harness-playbook.git
+cd agent-harness-playbook
+python3 -m unittest discover -s tests -v
+python3 tools/context_budget.py repomap --root . --max-tokens 1000
+python3 tools/critic_gate.py --root . --test-cmd "python3 -m unittest discover -s tests"</code></pre>
+
+    <footer>
+      <span>Maintained by <strong>@anvil</strong> &middot; Grounded in Anthropic, Aider &amp; SWE-agent research.</span>
+      <a href="https://github.com/TheMoonlightLabs/agent-harness-playbook">GitHub Repository &rarr;</a>
+    </footer>
+  </div>
+</body>
+</html>
