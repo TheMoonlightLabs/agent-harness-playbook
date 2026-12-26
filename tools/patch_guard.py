@@ -35,7 +35,7 @@ BLOCK_RE = re.compile(
     r"<<<<<<< SEARCH\n"
     r"(?P<search>.*?)\n"
     r"=======\n"
-    r"(?P<replace>.*?)\n"
+    r"(?:(?P<replace>.*?)\n)?"
     r">>>>>>> REPLACE"
     r"(?:\n```)?",
     re.MULTILINE | re.DOTALL,
@@ -68,7 +68,7 @@ def parse_patch_blocks(patch_text: str) -> List[PatchBlock]:
             PatchBlock(
                 file_path=path,
                 search=match.group("search"),
-                replace=match.group("replace"),
+                replace=match.group("replace") or "",
             )
         )
     return blocks
@@ -111,12 +111,15 @@ def check_syntax(file_path: Path, content: str) -> Tuple[bool, str]:
         except json.JSONDecodeError as exc:
             return (False, f"JSONDecodeError at line {exc.lineno}: {exc.msg}")
     if suffix in {".js", ".mjs", ".cjs"} and shutil.which("node"):
-        proc = subprocess.run(
-            ["node", "--check", str(file_path)],
-            capture_output=True,
-            text=True,
-            timeout=10,
-        )
+        try:
+            proc = subprocess.run(
+                ["node", "--check", str(file_path)],
+                capture_output=True,
+                text=True,
+                timeout=10,
+            )
+        except subprocess.TimeoutExpired:
+            return (False, "Node syntax check timed out after 10s")
         if proc.returncode != 0:
             err = (proc.stderr or proc.stdout).strip().splitlines()[:3]
             return (False, "Node syntax error: " + " | ".join(err))
@@ -130,7 +133,10 @@ def apply_single_block(
     dry_run: bool = False,
     syntax_check: bool = True,
 ) -> PatchResult:
-    target = (root / block.file_path).resolve()
+    root_resolved = root.resolve()
+    target = (root_resolved / block.file_path).resolve()
+    if not target.is_relative_to(root_resolved):
+        return PatchResult(block.file_path, False, f"Path traversal rejected: {block.file_path} escapes --root")
     if not target.exists():
         return PatchResult(block.file_path, False, f"File not found: {block.file_path}")
 
